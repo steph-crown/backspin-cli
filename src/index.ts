@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { Command, InvalidArgumentError } from "commander";
 import { defaultContext, type Context } from "./context.js";
 import { CliError } from "./errors.js";
@@ -157,7 +159,22 @@ export async function main(argv: string[], ctx: Context = defaultContext()): Pro
   }
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+/**
+ * True when this file is the program being run, not something a test imported. The command
+ * is usually a symlink (npm link, a global install): process.argv[1] keeps the symlink path
+ * while import.meta.url is the real file, so compare real paths or the CLI exits silently.
+ */
+function isEntryPoint(): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });
