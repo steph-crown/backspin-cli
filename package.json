@@ -1,0 +1,31 @@
+{
+  "name": "hookrelay",
+  "version": "0.1.0",
+  "description": "HookRelay command line: sign in, forward webhooks to localhost, inspect and replay events",
+  "type": "module",
+  "bin": {
+    "hookrelay": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "commander": "^15.0.0",
+    "ws": "^8.22.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0"
+  }
+}
