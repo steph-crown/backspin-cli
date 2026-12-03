@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { CliError } from "./errors.js";
 
-export const DEFAULT_API_URL = "https://api.hookrelay.dev";
+export const DEFAULT_API_URL = "https://api-hookrelay.stephcrown.com";
 
 export interface Credentials {
   apiKey: string;
