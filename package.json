@@ -2,6 +2,19 @@
   "name": "hookrelay-cli",
   "version": "0.1.0",
   "description": "HookRelay command line: sign in, forward webhooks to localhost, inspect and replay events",
+  "homepage": "https://hookrelay.stephcrown.com",
+  "keywords": [
+    "webhook",
+    "webhooks",
+    "webhook-testing",
+    "webhook-replay",
+    "localhost",
+    "forward",
+    "cli",
+    "stripe",
+    "github",
+    "developer-tools"
+  ],
   "type": "module",
   "bin": {
     "hookrelay": "dist/index.js"

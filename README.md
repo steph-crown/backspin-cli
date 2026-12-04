@@ -1,6 +1,6 @@
 # HookRelay CLI
 
-Receive webhooks on your own machine, inspect events and replay them.
+Receive webhooks on your own machine, inspect events and replay them. Part of [HookRelay](https://hookrelay.stephcrown.com): see [forwarding webhooks to localhost](https://hookrelay.stephcrown.com/forward-webhooks-to-localhost) and [replaying webhooks](https://hookrelay.stephcrown.com/replay-webhooks).
 
 ```bash
 npm install -g hookrelay-cli    # Node 20 or newer; installs the `hookrelay` command
