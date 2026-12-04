@@ -58,7 +58,7 @@ function gateway(onMessage?: (socket: WebSocket, frame: Record<string, unknown>)
 describe("websocketUrl", () => {
   it("swaps the scheme and appends the connect path", () => {
     expect(websocketUrl("http://localhost:8080/")).toBe("ws://localhost:8080/cli/v1/connect");
-    expect(websocketUrl("https://api.hookrelay.dev")).toBe("wss://api.hookrelay.dev/cli/v1/connect");
+    expect(websocketUrl("https://api.backspin.dev")).toBe("wss://api.backspin.dev/cli/v1/connect");
   });
 });
 
@@ -154,7 +154,7 @@ describe("runConnection", () => {
     });
     const failure = await runConnection(options()).catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(CliError);
-    expect((failure as Error).message).toMatch(/Another `hookrelay listen` session/);
+    expect((failure as Error).message).toMatch(/Another `backspin listen` session/);
   });
 
   it("treats a session conflict as fatal on the first connection but keeps retrying once it had been connected", async () => {
@@ -184,7 +184,7 @@ describe("runConnection", () => {
   it("gives up when the server closes with unauthorized", async () => {
     server = await fakeSocketServer();
     server.wss.on("connection", (socket) => socket.close(1008, "unauthorized"));
-    await expect(runConnection(options())).rejects.toThrow(/hookrelay login/);
+    await expect(runConnection(options())).rejects.toThrow(/backspin login/);
   });
 
   it("gives up when the handshake itself is rejected with 401", async () => {

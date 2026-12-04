@@ -11,7 +11,7 @@ const frame = (overrides: Partial<DeliverFrame> = {}): DeliverFrame => ({
   method: "POST",
   path: "/hook/ep_abc",
   query: null,
-  headers: JSON.stringify({ host: "hook.hookrelay.dev", "content-length": "999", "content-type": "application/json", "x-custom": "yes", connection: "keep-alive" }),
+  headers: JSON.stringify({ host: "hook.backspin.dev", "content-length": "999", "content-type": "application/json", "x-custom": "yes", connection: "keep-alive" }),
   contentType: "application/json",
   body: '{"id":"evt_1","name":"Zoë 🚀","n":1.0}',
   ...overrides,
@@ -28,9 +28,9 @@ describe("resolveTarget", () => {
 });
 
 describe("requestHeaders", () => {
-  it("drops host, content-length and hop-by-hop headers and adds the HookRelay ones", () => {
+  it("drops host, content-length and hop-by-hop headers and adds the Backspin ones (and the former HookRelay ones)", () => {
     const headers = requestHeaders(frame({ attemptNo: 3 }));
-    expect(headers).toMatchObject({ "content-type": "application/json", "x-custom": "yes", "x-hookrelay-event-id": "event-1", "x-hookrelay-delivery-id": "delivery-1", "x-hookrelay-attempt": "3" });
+    expect(headers).toMatchObject({ "content-type": "application/json", "x-custom": "yes", "x-backspin-event-id": "event-1", "x-hookrelay-event-id": "event-1", "x-hookrelay-delivery-id": "delivery-1", "x-hookrelay-attempt": "3" });
     expect(headers).not.toHaveProperty("host");
     expect(headers).not.toHaveProperty("content-length");
     expect(headers).not.toHaveProperty("connection");
@@ -63,7 +63,9 @@ describe("forwardDelivery", () => {
     expect(received.url).toBe("/webhooks/stripe?a=1&b=2");
     expect(received.body.equals(Buffer.from('{"id":"evt_1","name":"Zoë 🚀","n":1.0}', "utf8"))).toBe(true);
     expect(received.headers["x-custom"]).toBe("yes");
+    expect(received.headers["x-backspin-event-id"]).toBe("event-1");
     expect(received.headers["x-hookrelay-event-id"]).toBe("event-1");
+    expect(received.headers["x-backspin-attempt"]).toBe("1");
     expect(received.headers["x-hookrelay-attempt"]).toBe("1");
     expect(received.headers["content-length"]).toBe(String(Buffer.byteLength(frame().body)));
     expect(received.headers.host).toBe(`127.0.0.1:${server.port}`);

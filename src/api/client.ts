@@ -45,7 +45,7 @@ async function failure(response: Response): Promise<ApiError> {
     // ignore unreadable bodies
   }
   if (response.status === 401) {
-    return new ApiError(401, "Your API key is invalid or was revoked. Run `hookrelay login` again.");
+    return new ApiError(401, "Your API key is invalid or was revoked. Run `backspin login` again.");
   }
   return new ApiError(response.status, detail ? `${detail} (HTTP ${response.status})` : `Request failed with HTTP ${response.status}`);
 }

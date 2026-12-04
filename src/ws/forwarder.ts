@@ -47,6 +47,10 @@ export function requestHeaders(frame: DeliverFrame): Record<string, string> {
     }
   }
   if (!headers["content-type"] && frame.contentType) headers["content-type"] = frame.contentType;
+  headers["x-backspin-event-id"] = frame.eventId;
+  headers["x-backspin-delivery-id"] = frame.deliveryId;
+  headers["x-backspin-attempt"] = String(Math.max(1, frame.attemptNo));
+  // the former name, kept so a local handler that reads these keeps working
   headers["x-hookrelay-event-id"] = frame.eventId;
   headers["x-hookrelay-delivery-id"] = frame.deliveryId;
   headers["x-hookrelay-attempt"] = String(Math.max(1, frame.attemptNo));

@@ -58,7 +58,7 @@ describe("login and logout", () => {
   it("explains how to log in when there are no credentials, with a non-zero exit code", async () => {
     const { ctx, err } = testContext(env);
     expect(await main(["whoami"], ctx)).toBe(1);
-    expect(err.join("\n")).toContain("hookrelay login");
+    expect(err.join("\n")).toContain("backspin login");
   });
 });
 
@@ -181,7 +181,7 @@ describe("listen", () => {
           socket.send(JSON.stringify({ type: "subscribed", sessionId: "s", destinations: frame.destinations }));
           socket.send(JSON.stringify({
             type: "deliver", deliveryId: "dl-1", attemptNo: 0, eventId: "ev-1", method: "POST", path: "/hook/ep_stripe", query: "x=1",
-            headers: JSON.stringify({ "x-test": "one", host: "hook.hookrelay.dev" }), contentType: "application/json", body: '{"type":"charge.succeeded","email":"a@b.com"}',
+            headers: JSON.stringify({ "x-test": "one", host: "hook.backspin.dev" }), contentType: "application/json", body: '{"type":"charge.succeeded","email":"a@b.com"}',
           }));
         }
       });
@@ -200,6 +200,7 @@ describe("listen", () => {
       const request = local.requests[0]!;
       expect(request.url).toBe("/webhooks?x=1");
       expect(request.body.toString()).toBe('{"type":"charge.succeeded","email":"a@b.com"}');
+      expect(request.headers["x-backspin-delivery-id"]).toBe("dl-1");
       expect(request.headers["x-hookrelay-delivery-id"]).toBe("dl-1");
       expect(received.find((f) => f.type === "subscribe")).toMatchObject({ destinations: ["dest-1"], allowMultiple: false });
       expect(received.find((f) => f.type === "ack")).toMatchObject({ deliveryId: "dl-1", ok: true, status: 200, body: "got it" });

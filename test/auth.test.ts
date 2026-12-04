@@ -3,7 +3,7 @@ import { deviceLogin } from "../src/auth.js";
 import { CliError } from "../src/errors.js";
 import { jsonResponse } from "./helpers.js";
 
-const START = { deviceCode: "device-code", userCode: "BCDF-GHJK", verificationUri: "https://app.hookrelay.dev/device", expiresIn: 900, interval: 5 };
+const START = { deviceCode: "device-code", userCode: "BCDF-GHJK", verificationUri: "https://app.backspin.dev/device", expiresIn: 900, interval: 5 };
 
 function scripted(polls: (() => Response)[]) {
   const calls: { url: string; body: unknown }[] = [];
@@ -64,7 +64,7 @@ describe("deviceLogin", () => {
   it("opens the browser only when asked", async () => {
     const opened: string[] = [];
     await deviceLogin(options(scripted([token]).fetchImpl, { openBrowser: true, open: (url) => void opened.push(url) }).opts);
-    expect(opened).toEqual(["https://app.hookrelay.dev/device"]);
+    expect(opened).toEqual(["https://app.backspin.dev/device"]);
 
     opened.length = 0;
     await deviceLogin(options(scripted([token]).fetchImpl, { openBrowser: false, open: (url) => void opened.push(url) }).opts);

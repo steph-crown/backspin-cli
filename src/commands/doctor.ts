@@ -36,7 +36,7 @@ export async function runDoctor(options: DoctorOptions, ctx: Context): Promise<v
   const url = new URL(apiUrl);
 
   await record("Credentials file", async () => {
-    if (!credentials) return { ok: false, detail: `not found at ${credentialsPath(ctx.env)}. Run \`hookrelay login\`.` };
+    if (!credentials) return { ok: false, detail: `not found at ${credentialsPath(ctx.env)}. Run \`backspin login\`.` };
     const tight = await credentialsPermissionsAreTight(ctx.env);
     return tight
       ? { ok: true, detail: `${credentialsPath(ctx.env)} is readable and private` }

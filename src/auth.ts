@@ -49,7 +49,7 @@ export async function deviceLogin(options: DeviceLoginOptions): Promise<Credenti
   for (;;) {
     await sleep(interval * 1000);
     if (now() > deadline) {
-      throw new CliError("The sign-in code expired before it was approved. Run `hookrelay login` again.");
+      throw new CliError("The sign-in code expired before it was approved. Run `backspin login` again.");
     }
     const result = await pollDeviceToken(options.apiUrl, start.deviceCode, options.fetchImpl);
     if (result.kind === "token") {
@@ -62,11 +62,11 @@ export async function deviceLogin(options: DeviceLoginOptions): Promise<Credenti
         interval = result.interval ?? interval + 5;
         break;
       case "expired_token":
-        throw new CliError("The sign-in code expired before it was approved. Run `hookrelay login` again.");
+        throw new CliError("The sign-in code expired before it was approved. Run `backspin login` again.");
       case "access_denied":
         throw new CliError("The sign-in request was denied in the dashboard.");
       default:
-        throw new CliError("The sign-in request is no longer valid. Run `hookrelay login` again.");
+        throw new CliError("The sign-in request is no longer valid. Run `backspin login` again.");
     }
   }
 }

@@ -31,11 +31,11 @@ type Outcome =
   | { kind: "done" };
 
 const FATAL_CLOSE_REASONS: Record<string, string> = {
-  unauthorized: "The server rejected this API key. Run `hookrelay login` again.",
-  missing_authorization: "The server did not receive an API key. Run `hookrelay login` again.",
+  unauthorized: "The server rejected this API key. Run `backspin login` again.",
+  missing_authorization: "The server did not receive an API key. Run `backspin login` again.",
   no_destinations: "The server received no destinations to subscribe to.",
   session_conflict:
-    "Another `hookrelay listen` session is already connected to this destination. Stop it, or pass --allow-multiple.",
+    "Another `backspin listen` session is already connected to this destination. Stop it, or pass --allow-multiple.",
 };
 
 export function websocketUrl(apiUrl: string): string {
@@ -125,7 +125,7 @@ function connectOnce(options: ConnectionOptions, reconnecting: boolean): Promise
     socket.on("unexpected-response", (_request, response) => {
       response.resume();
       if (response.statusCode === 401 || response.statusCode === 403) {
-        finish(new CliError("The server rejected this API key. Run `hookrelay login` again."));
+        finish(new CliError("The server rejected this API key. Run `backspin login` again."));
       } else {
         finish({ kind: "retry", reason: `handshake failed with HTTP ${response.statusCode}`, immediate: false, connected });
       }

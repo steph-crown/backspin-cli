@@ -32,10 +32,10 @@ function interruptSignal(): AbortSignal {
 export function buildProgram(ctx: Context): Command {
   const program = new Command();
   program
-    .name("hookrelay")
+    .name("backspin")
     .description("Receive webhooks on localhost, inspect events and replay them")
     .version(ctx.version)
-    .option("--api-url <url>", "API base URL (default: the one you logged in to, or HOOKRELAY_API_URL)")
+    .option("--api-url <url>", "API base URL (default: the one you logged in to, or BACKSPIN_API_URL)")
     .showHelpAfterError();
 
   const apiUrl = () => program.opts<{ apiUrl?: string }>().apiUrl;

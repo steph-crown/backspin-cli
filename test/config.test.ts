@@ -7,6 +7,7 @@ import {
   credentialsPermissionsAreTight,
   DEFAULT_API_URL,
   deleteCredentials,
+  existingCredentialsPath,
   normalizeApiUrl,
   readCredentials,
   requireCredentials,
@@ -57,7 +58,7 @@ describe("credentials file", () => {
 
   it("returns null when never logged in and a clear error from requireCredentials", async () => {
     expect(await readCredentials(env)).toBeNull();
-    await expect(requireCredentials(env)).rejects.toThrow(/hookrelay login/);
+    await expect(requireCredentials(env)).rejects.toThrow(/backspin login/);
   });
 
   it("rejects a corrupted or incomplete file with advice", async () => {
@@ -77,16 +78,18 @@ describe("credentials file", () => {
 });
 
 describe("locations and API URL", () => {
-  it("prefers HOOKRELAY_CONFIG_DIR, then XDG_CONFIG_HOME, then ~/.config", () => {
+  it("prefers BACKSPIN_CONFIG_DIR, then the former HOOKRELAY_CONFIG_DIR, then XDG_CONFIG_HOME, then ~/.config", () => {
+    expect(configDir({ BACKSPIN_CONFIG_DIR: "/b", HOOKRELAY_CONFIG_DIR: "/a" })).toBe("/b");
     expect(configDir({ HOOKRELAY_CONFIG_DIR: "/a" })).toBe("/a");
-    expect(configDir({ XDG_CONFIG_HOME: "/x" })).toBe(join("/x", "hookrelay"));
-    expect(configDir({})).toMatch(/\.config[\\/]hookrelay$/);
+    expect(configDir({ XDG_CONFIG_HOME: "/x" })).toBe(join("/x", "backspin"));
+    expect(configDir({})).toMatch(/\.config[\\/]backspin$/);
   });
 
   it("resolves the API URL from flag, then environment, then saved credentials, then the default", () => {
     const saved = { apiKey: "k", workspaceId: "w", apiUrl: "https://saved.example" };
     expect(resolveApiUrl("https://flag.example/", saved, { HOOKRELAY_API_URL: "https://env.example" })).toBe("https://flag.example");
     expect(resolveApiUrl(undefined, saved, { HOOKRELAY_API_URL: "https://env.example" })).toBe("https://env.example");
+    expect(resolveApiUrl(undefined, saved, { BACKSPIN_API_URL: "https://new.example", HOOKRELAY_API_URL: "https://old.example" })).toBe("https://new.example");
     expect(resolveApiUrl(undefined, saved, {})).toBe("https://saved.example");
     expect(resolveApiUrl(undefined, null, {})).toBe(DEFAULT_API_URL);
   });
@@ -94,5 +97,69 @@ describe("locations and API URL", () => {
   it("rejects URLs without a scheme", () => {
     expect(() => normalizeApiUrl("localhost:8080")).toThrow(CliError);
     expect(normalizeApiUrl(" http://localhost:8080// ")).toBe("http://localhost:8080");
+  });
+});
+
+describe("credentials saved under the former name (HookRelay)", () => {
+  async function oldSignIn(xdg: string) {
+    const old = join(xdg, "hookrelay", "credentials.json");
+    await mkdir(dirname(old), { recursive: true });
+    await writeFile(old, JSON.stringify({ apiKey: "old-key", workspaceId: "w-old", apiUrl: "https://api-hookrelay.example" }), { mode: 0o600 });
+    return old;
+  }
+
+  it("keeps someone signed in who signed in before the rename, without moving or changing the old file", async () => {
+    const { env, cleanup } = await tempConfigEnv();
+    try {
+      const xdg = join(String(env.BACKSPIN_CONFIG_DIR), "..", "xdg");
+      const old = await oldSignIn(xdg);
+      const viaXdg = { XDG_CONFIG_HOME: xdg };
+      expect(await readCredentials(viaXdg)).toEqual({ apiKey: "old-key", workspaceId: "w-old", apiUrl: "https://api-hookrelay.example" });
+      expect(await existingCredentialsPath(viaXdg)).toBe(old);
+      expect(await credentialsPermissionsAreTight(viaXdg)).toBe(true);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("prefers the new location once it exists, and writes only there", async () => {
+    const { env, cleanup } = await tempConfigEnv();
+    try {
+      const xdg = join(String(env.BACKSPIN_CONFIG_DIR), "..", "xdg");
+      const old = await oldSignIn(xdg);
+      const viaXdg = { XDG_CONFIG_HOME: xdg };
+      const written = await writeCredentials({ apiKey: "new-key", workspaceId: "w-new", apiUrl: "https://api-backspin.example" }, viaXdg);
+      expect(written).toBe(join(xdg, "backspin", "credentials.json"));
+      expect((await readCredentials(viaXdg))?.apiKey).toBe("new-key");
+      expect(JSON.parse(await readFile(old, "utf8")).apiKey).toBe("old-key");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("logout removes the old sign-in as well as the new one", async () => {
+    const { env, cleanup } = await tempConfigEnv();
+    try {
+      const xdg = join(String(env.BACKSPIN_CONFIG_DIR), "..", "xdg");
+      const old = await oldSignIn(xdg);
+      const viaXdg = { XDG_CONFIG_HOME: xdg };
+      await writeCredentials({ apiKey: "new-key", workspaceId: "w", apiUrl: "https://x.example" }, viaXdg);
+      expect(await deleteCredentials(viaXdg)).toBe(true);
+      await expect(stat(old)).rejects.toThrow();
+      expect(await readCredentials(viaXdg)).toBeNull();
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it("does not look at the old location when a config folder was chosen explicitly", async () => {
+    const { env, cleanup } = await tempConfigEnv();
+    try {
+      const xdg = join(String(env.BACKSPIN_CONFIG_DIR), "..", "xdg");
+      await oldSignIn(xdg);
+      expect(await readCredentials({ XDG_CONFIG_HOME: xdg, BACKSPIN_CONFIG_DIR: join(xdg, "elsewhere") })).toBeNull();
+    } finally {
+      await cleanup();
+    }
   });
 });

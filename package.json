@@ -1,8 +1,8 @@
 {
-  "name": "hookrelay-cli",
+  "name": "backspin",
   "version": "0.1.0",
-  "description": "HookRelay command line: sign in, forward webhooks to localhost, inspect and replay events",
-  "homepage": "https://hookrelay.stephcrown.com",
+  "description": "Backspin command line: sign in, forward webhooks to localhost, inspect and replay events",
+  "homepage": "https://backspin.stephcrown.com",
   "keywords": [
     "webhook",
     "webhooks",
@@ -17,7 +17,7 @@
   ],
   "type": "module",
   "bin": {
-    "hookrelay": "dist/index.js"
+    "backspin": "dist/index.js"
   },
   "files": [
     "dist"

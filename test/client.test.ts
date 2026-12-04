@@ -47,7 +47,7 @@ describe("ApiClient", () => {
 
   it("explains a revoked key and surfaces server messages", async () => {
     const unauthorized = new ApiClient("http://x", "k", recorder(() => jsonResponse({ detail: "nope" }, 401)).fetchImpl);
-    await expect(unauthorized.me()).rejects.toThrow(/hookrelay login/);
+    await expect(unauthorized.me()).rejects.toThrow(/backspin login/);
 
     const forbidden = new ApiClient("http://x", "k", recorder(() => jsonResponse({ detail: "API key lacks the REPLAY scope" }, 403)).fetchImpl);
     const error = await forbidden.replay("e").catch((e: unknown) => e);

@@ -8,8 +8,8 @@ import type { Context } from "../src/context.js";
 import { painter } from "../src/output.js";
 
 export async function tempConfigEnv(): Promise<{ env: Record<string, string>; cleanup: () => Promise<void> }> {
-  const dir = await mkdtemp(join(tmpdir(), "hookrelay-cli-test-"));
-  return { env: { HOOKRELAY_CONFIG_DIR: join(dir, "config") }, cleanup: () => rm(dir, { recursive: true, force: true }) };
+  const dir = await mkdtemp(join(tmpdir(), "backspin-cli-test-"));
+  return { env: { BACKSPIN_CONFIG_DIR: join(dir, "config") }, cleanup: () => rm(dir, { recursive: true, force: true }) };
 }
 
 export interface CapturedRequest {
