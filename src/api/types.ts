@@ -3,6 +3,10 @@ export interface Me {
   userId: string;
   keyId: string;
   scopes: string[];
+  /** Sent by newer servers; absent from older ones, so the ids are the fallback. */
+  userName?: string;
+  userEmail?: string;
+  workspaceName?: string;
 }
 
 export interface EndpointInfo {

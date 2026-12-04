@@ -65,6 +65,22 @@ describe("login and logout", () => {
 describe("read commands", () => {
   beforeEach(() => login("http://api.test"));
 
+  it("whoami shows names, and keeps the ids in --json", async () => {
+    const { fetchImpl } = api({
+      "GET /cli/v1/me": () => jsonResponse({ workspaceId: "ws-1", userId: "u-1", keyId: "k-1", scopes: ["CLI"], userName: "alice", userEmail: "alice@example.com", workspaceName: "alice's workspace" }),
+    });
+    const plain = testContext(env, fetchImpl);
+    await main(["whoami"], plain.ctx);
+    const text = plain.out.join("\n");
+    expect(text).toMatch(/Workspace\s+alice's workspace/);
+    expect(text).toMatch(/User\s+alice \(alice@example\.com\)/);
+    expect(text).not.toContain("ws-1");
+
+    const json = testContext(env, fetchImpl);
+    await main(["whoami", "--json"], json.ctx);
+    expect(JSON.parse(json.out.join("\n"))).toMatchObject({ workspaceId: "ws-1", userId: "u-1", workspaceName: "alice's workspace", userName: "alice" });
+  });
+
   it("whoami, endpoints list and events list/show print what the API returned", async () => {
     const { fetchImpl, calls } = api({
       "GET /cli/v1/me": () => jsonResponse({ workspaceId: "ws-1", userId: "u-1", keyId: "k-1", scopes: ["CLI", "READ"] }),
@@ -76,6 +92,9 @@ describe("read commands", () => {
     const whoami = testContext(env, fetchImpl);
     await main(["whoami"], whoami.ctx);
     expect(whoami.out.join("\n")).toMatch(/Scopes\s+CLI, READ/);
+    // an older server sends no names: the ids are shown instead
+    expect(whoami.out.join("\n")).toMatch(/Workspace\s+ws-1/);
+    expect(whoami.out.join("\n")).toMatch(/User\s+u-1/);
 
     const endpoints = testContext(env, fetchImpl);
     await main(["endpoints", "list"], endpoints.ctx);
