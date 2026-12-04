@@ -3,7 +3,8 @@
 Receive webhooks on your own machine, inspect events and replay them.
 
 ```bash
-npm install -g hookrelay        # Node 20 or newer
+npm install -g hookrelay-cli    # Node 20 or newer; installs the `hookrelay` command
+# or run it without installing: npx hookrelay-cli login
 hookrelay login                 # approve this device in your browser
 hookrelay listen my-endpoint --forward-to localhost:3000/webhooks
 ```

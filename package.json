@@ -1,5 +1,5 @@
 {
-  "name": "hookrelay",
+  "name": "hookrelay-cli",
   "version": "0.1.0",
   "description": "HookRelay command line: sign in, forward webhooks to localhost, inspect and replay events",
   "type": "module",
